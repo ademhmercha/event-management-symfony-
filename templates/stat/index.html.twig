@@ -1,0 +1,101 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Statistique Index{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <h1 class="text-center mb-5">Stats</h1>
+
+    <div class="row justify-content-center">
+        <!-- Stat Card: Users -->
+        <div class="col-md-3 mb-4">
+            <div class="stat text-center shadow-sm border-0">
+                <div class="stat-body">
+                    <h5 class="stat-title">Total Users</h5>
+                    <p class="stat-value">{{ totalUsers }}</p>
+                </div>
+            </div>
+        </div>
+        <!-- Stat Card: Events -->
+        <div class="col-md-3 mb-4">
+            <div class="stat text-center shadow-sm border-0">
+                <div class="stat-body">
+                    <h5 class="stat-title">Total Events</h5>
+                    <p class="stat-value">{{ totalEvents }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 mt-5">
+            <h2 class="text-center mb-4">Événements par Année</h2>
+            <canvas id="eventsByYearChart" width="400" height="150"></canvas>
+        </div>
+
+        <div class="col-12 mt-5">
+            <h2 class="text-center mb-4">Événements par Mois et Année</h2>
+            <canvas id="eventsByMonthYearChart" width="400" height="150"></canvas>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Récupération des données transmises par Twig
+    const eventsByYear = {{ eventsByYear|json_encode|raw }};
+    const eventsByMonthYear = {{ eventsByMonthYear|json_encode|raw }};
+
+    // Préparer les données pour le graphique par année
+    const labelsYear = eventsByYear.map(e => e.year);
+    const dataYear = eventsByYear.map(e => parseInt(e.count));
+
+    // Création du graphique par année
+    new Chart(document.getElementById('eventsByYearChart'), {
+        type: 'line',
+        data: {
+            labels: labelsYear,
+            datasets: [{
+                label: 'Événements par année',
+                data: dataYear,
+                backgroundColor: 'rgba(75, 192, 192, 0.4)',
+                borderColor: 'rgba(75, 192, 192, 1)',
+                fill: true,
+                tension: 0.3,
+            }]
+        }
+    });
+
+    // Préparer les données pour le graphique mois/année
+    // On veut grouper par année puis par mois (ex: 2023-Jan, 2023-Feb...)
+    const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'];
+
+    // Créer un tableau d’étiquettes et valeurs pour chaque "année-mois"
+    let labelsMonthYear = [];
+    let countsMonthYear = [];
+
+    eventsByMonthYear.forEach(item => {
+        const label = `${item.year}-${monthNames[item.month - 1]}`;
+        labelsMonthYear.push(label);
+        countsMonthYear.push(parseInt(item.count));
+    });
+
+    // Création du graphique mois/année
+    new Chart(document.getElementById('eventsByMonthYearChart'), {
+        type: 'bar',
+        data: {
+            labels: labelsMonthYear,
+            datasets: [{
+                label: 'Événements par mois et année',
+                data: countsMonthYear,
+                backgroundColor: 'rgba(153, 102, 255, 0.6)',
+            }]
+        },
+        options: {
+            scales: {
+                x: {
+                    ticks: { maxRotation: 90, minRotation: 45 }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

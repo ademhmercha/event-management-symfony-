@@ -1,0 +1,28 @@
+parameters:
+  admin_email: 'hassayounmalekaziz@gmail.com'
+  event_directory: '%kernel.project_dir%/public/uploads/events'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Symfony\Component\HttpClient\HttpClient:
+        arguments: [~]
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+
+    App\Service\MailjetService:
+        arguments:
+            $apiKey: '%env(MAILJET_API_KEY)%'
+            $apiSecret: '%env(MAILJET_API_SECRET)%'
+            $adminEmail: '%env(ADMIN_EMAIL)%'
+            $mailer: '@Symfony\Component\Mailer\MailerInterface'
+
+    App\Service\PanierService:
+        public: true

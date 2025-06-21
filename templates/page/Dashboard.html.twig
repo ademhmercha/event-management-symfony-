@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+      <div class="col-md-10 offset-md-2 px-4">
+            <h1 class="mb-4 text-center">Welcome to Your Dashboard</h1>
+
+            <!-- Main content goes here -->
+            <div class="row mt-4">
+                <!-- Your card layout content goes here -->
+            </div>
+        </div>
+        <!-- Sidebar -->
+        <nav id="sidebar" class="col-md-2 d-none d-md-block bg-light sidebar">
+            <div class="sidebar-sticky">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{{ path('user_list') }}">
+                            <i class="fas fa-users"></i> Users
+                        </a>
+                    </li>
+                    
+                    
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ path('app_events.read') }}">
+                            <i class="fas fa-calendar-alt"></i> Evenement
+                        </a>
+                    </li>
+                    
+                   
+                    
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ path('app_stat_index') }}">
+                            <i class="fas fa-chart-bar"></i> Statistique
+                        </a>
+                    </li>
+                    
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Image Section -->
+        <div class="col-md-10 offset-md-2">
+            <div class="text-center mb-4 mt-4">
+                <img src="{{ 'path/to/your/image.jpg' }}" alt="Dashboard Image" class="img-fluid rounded" style="width: 100%; height: auto; max-width: 1000px; max-height: 1000px;">
+            </div>
+        </div>
+
+        <!-- Main Content -->
+      
+    </div>
+</div>
+{% endblock %}
