@@ -37,11 +37,21 @@ class StatsController extends AbstractController
         $stmtMonthYear = $em->getConnection()->executeQuery($sqlMonthYear);
         $eventsByMonthYear = $stmtMonthYear->fetchAllAssociative();
 
+    $sqlType = "SELECT type_evenement AS type, COUNT(id) AS count
+                FROM evenement
+                WHERE type_evenement IS NOT NULL
+                GROUP BY type_evenement
+                ORDER BY count DESC";
+    $stmtType = $em->getConnection()->executeQuery($sqlType);
+    $eventsByType = $stmtType->fetchAllAssociative();
+
         return $this->render('stat/index.html.twig', [
             'totalEvents' => $totalEvents,
             'totalUsers' => $totalUsers,
             'eventsByYear' => $eventsByYear,
             'eventsByMonthYear' => $eventsByMonthYear,
+            'eventsByType' => $eventsByType,
+
         ]);
     }
 }

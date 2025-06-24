@@ -7,7 +7,7 @@
     <h1 class="text-center mb-5">Stats</h1>
 
     <div class="row justify-content-center">
-        <!-- Stat Card: Users -->
+        <!-- Stat Cards -->
         <div class="col-md-3 mb-4">
             <div class="stat text-center shadow-sm border-0">
                 <div class="stat-body">
@@ -16,7 +16,6 @@
                 </div>
             </div>
         </div>
-        <!-- Stat Card: Events -->
         <div class="col-md-3 mb-4">
             <div class="stat text-center shadow-sm border-0">
                 <div class="stat-body">
@@ -26,29 +25,63 @@
             </div>
         </div>
 
+        <!-- Graph: Events by Year -->
         <div class="col-12 mt-5">
             <h2 class="text-center mb-4">Événements par Année</h2>
             <canvas id="eventsByYearChart" width="400" height="150"></canvas>
         </div>
 
+        <!-- Graph: Events by Month and Year -->
         <div class="col-12 mt-5">
             <h2 class="text-center mb-4">Événements par Mois et Année</h2>
             <canvas id="eventsByMonthYearChart" width="400" height="150"></canvas>
         </div>
+
+        <!-- Graph: Events by Type -->
+        <div class="col-12 mt-5">
+            <h2 class="text-center mb-4">Événements par Type</h2>
+            <canvas id="eventsByTypeChart" width="400" height="150"></canvas>
+        </div>
+
+        <!-- Tableau récapitulatif -->
+        <div class="col-12 mt-5">
+            <h2 class="text-center mb-4">Détails des Types d'Événements</h2>
+            <table class="table table-striped text-center">
+                <thead>
+                    <tr>
+                        <th>Type d'Événement</th>
+                        <th>Nombre</th>
+                        <th>Pourcentage</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in eventsByType %}
+                        <tr>
+                            <td>{{ row.type }}</td>
+                            <td>{{ row.count }}</td>
+                            <td>{{ ((row.count / totalEvents) * 100)|number_format(1) }}%</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 
+<!-- Scripts Chart.js & Plugin Datalabels -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+
 <script>
-    // Récupération des données transmises par Twig
     const eventsByYear = {{ eventsByYear|json_encode|raw }};
     const eventsByMonthYear = {{ eventsByMonthYear|json_encode|raw }};
+    const eventsByType = {{ eventsByType|json_encode|raw }};
+    const totalEvents = {{ totalEvents }};
 
-    // Préparer les données pour le graphique par année
+    // === Events by Year ===
     const labelsYear = eventsByYear.map(e => e.year);
     const dataYear = eventsByYear.map(e => parseInt(e.count));
 
-    // Création du graphique par année
     new Chart(document.getElementById('eventsByYearChart'), {
         type: 'line',
         data: {
@@ -64,11 +97,8 @@
         }
     });
 
-    // Préparer les données pour le graphique mois/année
-    // On veut grouper par année puis par mois (ex: 2023-Jan, 2023-Feb...)
+    // === Events by Month & Year ===
     const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'];
-
-    // Créer un tableau d’étiquettes et valeurs pour chaque "année-mois"
     let labelsMonthYear = [];
     let countsMonthYear = [];
 
@@ -78,7 +108,6 @@
         countsMonthYear.push(parseInt(item.count));
     });
 
-    // Création du graphique mois/année
     new Chart(document.getElementById('eventsByMonthYearChart'), {
         type: 'bar',
         data: {
@@ -96,6 +125,60 @@
                 }
             }
         }
+    });
+
+    // === Events by Type ===
+    const labelsType = eventsByType.map(e => e.type);
+    const dataType = eventsByType.map(e => parseInt(e.count));
+    const colorsType = [
+        '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0',
+        '#9966FF', '#FF9F40', '#C9CBCF', '#5AD3D1'
+    ];
+
+    new Chart(document.getElementById('eventsByTypeChart'), {
+        type: 'pie',
+        data: {
+            labels: labelsType,
+            datasets: [{
+                label: 'Événements par type',
+                data: dataType,
+                backgroundColor: colorsType.slice(0, labelsType.length),
+            }]
+        },
+        options: {
+            plugins: {
+                legend: {
+                    position: 'right',
+                    labels: {
+                        generateLabels: (chart) => {
+                            const data = chart.data;
+                            const dataset = data.datasets[0];
+                            return data.labels.map((label, i) => {
+                                const value = dataset.data[i];
+                                const percentage = ((value / totalEvents) * 100).toFixed(1);
+                                return {
+                                    text: `${label} (${percentage}%)`,
+                                    fillStyle: dataset.backgroundColor[i],
+                                    strokeStyle: dataset.backgroundColor[i],
+                                    index: i
+                                };
+                            });
+                        }
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const label = context.label || '';
+                            const value = context.raw;
+                            const percentage = ((value / totalEvents) * 100).toFixed(1);
+                            return `${label}: ${value} (${percentage}%)`;
+                        }
+                    }
+                }
+            }
+        },
+        plugins: [ChartDataLabels]
     });
 </script>
 {% endblock %}

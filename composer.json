@@ -12,6 +12,7 @@
         "doctrine/doctrine-migrations-bundle": "^3.3",
         "doctrine/orm": "^3.3",
         "dompdf/dompdf": "^3.1",
+        "endroid/qr-code": "^6.0",
         "knplabs/knp-paginator-bundle": "^6.6",
         "mailjet/mailjet-apiv3-php": "*",
         "phpdocumentor/reflection-docblock": "^5.6",

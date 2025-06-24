@@ -60,11 +60,9 @@ class EventsController extends AbstractController
     {
 
     $event = $evenementRepository->find($id);
- $projet =  $event->getProjets();
 
         return $this->render('events/detail.html.twig',[
            'event' => $event,
-            'projet' => $projet
         ]);
     }
     #[Route('/add', name: 'app_events.add')]
@@ -155,6 +153,69 @@ class EventsController extends AbstractController
 
         return $this->redirectToRoute('app_events.read');
     }
+
+
+
+
+
+#[Route('/feedback/submit', name: 'feedback_submit', methods: ['POST'])]
+public function submitFeedback(Request $request): Response
+{
+    $feedbackText = $request->request->get('feedbackText');
+
+    $search = $request->query->get('search', '');
+    $filter = $request->query->get('filter', '');
+    $sort = $request->query->get('sort', '');
+    $page = $request->query->get('page', 1);
+    $nbre = $request->query->get('nbre', 8);
+
+    if (empty(trim($feedbackText))) {
+        $this->addFlash('error', ' Le feedback ne peut pas être vide.');
+        return $this->redirectToRoute('app_subscription_event.read', [
+            'search' => $search,
+            'filter' => $filter,
+            'sort' => $sort,
+            'page' => $page,
+            'nbre' => $nbre
+        ]);
+    }
+
+    $aiScriptPath = 'C:\\Users\\ademh\\Desktop\\ai\\toxicity_detector.py';
+
+    $command = escapeshellcmd("python " . escapeshellarg($aiScriptPath) . " " . escapeshellarg($feedbackText));
+    exec($command, $output, $return_var);
+
+    if ($return_var !== 0) {
+        $this->addFlash('error', ' Erreur lors de la détection de toxicité.');
+        return $this->redirectToRoute('app_subscription_event.read', [
+            'search' => $search,
+            'filter' => $filter,
+            'sort' => $sort,
+            'page' => $page,
+            'nbre' => $nbre
+        ]);
+    }
+
+    $jsonOutput = end($output);
+    $result = json_decode($jsonOutput);
+
+    if ($result && isset($result->is_toxic) && $result->is_toxic) {
+        $this->addFlash('error', '⚠️ TOXIC FEEDBACK.IT WILL NOT BE SHOWN.');
+    } else {
+        $this->addFlash('success', '✅ Thanks for your feedback !');
+    }
+
+    return $this->redirectToRoute('app_subscription_event.read', [
+        'search' => $search,
+        'filter' => $filter,
+        'sort' => $sort,
+        'page' => $page,
+        'nbre' => $nbre
+    ]);
+}
+
+
+
 
 
 

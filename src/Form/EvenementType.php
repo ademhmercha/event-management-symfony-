@@ -3,13 +3,15 @@
 namespace App\Form;
 
 use App\Entity\Evenement;
-use App\Enum\TypeEvent;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Constraints\File;
 
 class EvenementType extends AbstractType
@@ -17,43 +19,73 @@ class EvenementType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('EventName')
+            ->add('EventName', TextType::class, [
+                'constraints' => [
+                    new Assert\NotBlank(['message' => ' Le nom de l\'événement est obligatoire.']),
+                    new Assert\Length([
+                        'min' => 3,
+                        'max' => 255,
+                        'minMessage' => 'Le nom doit contenir au moins {{ limit }} caractères.',
+                        'maxMessage' => 'Le nom ne peut pas dépasser {{ limit }} caractères.'
+                    ])
+                ]
+            ])
             ->add('EventDate', null, [
                 'widget' => 'single_text',
-                'required' => false, // Allows the field to be optional
-                'empty_data' => null, // Ensures empty fields are treated as null
+                'required' => false,
+                'empty_data' => null
             ])
-            ->add('EventPlace')
-            ->add('EventDesc')
-            ->add('TypeEvenement', ChoiceType::class,[
+            ->add('EventPlace', TextType::class, [
+                'constraints' => [
+                    new Assert\NotBlank(['message' => '❌ Le lieu est obligatoire.']),
+                    new Assert\Length(['max' => 255]),
+                    new Assert\Regex([
+                        'pattern' => '/^[A-Za-zÀ-ÿ\s\-\'éèêëàâäôöûüç]+$/u',
+                        'message' => '❌ Le lieu ne doit contenir que des lettres (pas de chiffres ni de symboles spéciaux).'
+                    ])
+                ]
+            ])
+            ->add('EventDesc', TextType::class, [
+                'constraints' => [
+                    new Assert\NotBlank(['message' => '❌ La description est obligatoire.']),
+                    new Assert\Length([
+                        'min' => 10,
+                        'minMessage' => '📄 La description doit contenir au moins {{ limit }} caractères.'
+                    ])
+                ]
+            ])
+            ->add('TypeEvenement', ChoiceType::class, [
                 'choices' => [
                     'Hackathon' => 'Hackathon',
-                    'Seminaire' => 'seminaire',
-                    'conference' => 'conference',
+                    'Séminaire' => 'seminaire',
+                    'Conférence' => 'conference',
                     'Meetup' => 'Meetup',
                     'Zoom' => 'Zoom',
-                    'Webinar' => 'Webinar', 
+                    'Webinar' => 'Webinar',
                     'Workshop' => 'Workshop',
-                    'Autre' => 'Autre',                 
+                    'Autre' => 'Autre',
                 ],
                 'placeholder' => 'Sélectionnez un type',
-            ])
-
-            ->add('capacite')
-            ->add('image',FileType::class, [
-                'label' => 'picture for your  profile (image file)',
-
-                // unmapped means that this field is not associated to any entity property
-                'mapped' => false,
-
-                // make it optional so you don't have to re-upload the PDF file
-                // every time you edit the Product details
-                'required' => false,
-
-
-                // unmapped fields can't define their validation using attributes
-                // in the associated entity, so you can use the PHP constraint classes
                 'constraints' => [
+                    new Assert\NotBlank(['message' => ' Le type d\'événement est obligatoire.'])
+                ]
+            ])
+            ->add('capacite', null, [
+                'constraints' => [
+                    new Assert\NotBlank(['message' => ' La capacité est requise.']),
+                    new Assert\Positive(['message' => ' La capacité doit être un nombre positif.']),
+                    new Assert\LessThan([
+                        'value' => 10000,
+                        'message' => 'Capacité trop grande (maximum 10 000).'
+                    ])
+                ]
+            ])
+            ->add('image', FileType::class, [
+                'label' => 'Image de l\'événement',
+                'mapped' => false,
+                'required' => true,
+                'constraints' => [
+                    new Assert\NotNull(['message' => ' L\'image est obligatoire.']),
                     new File([
                         'maxSize' => '1024k',
                         'mimeTypes' => [
@@ -62,11 +94,13 @@ class EvenementType extends AbstractType
                             'image/png',
                             'image/jpg',
                         ],
-                        'mimeTypesMessage' => 'Please upload a valid image',
+                        'mimeTypesMessage' => ' Veuillez uploader une image valide (jpeg, png, gif).',
                     ])
-                ]])
-            ->add('save', SubmitType::class)
-        ;
+                ]
+            ])
+            ->add('save', SubmitType::class, [
+                'label' => 'Enregistrer l\'événement'
+            ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void
@@ -75,10 +109,4 @@ class EvenementType extends AbstractType
             'data_class' => Evenement::class,
         ]);
     }
-    /**
-     * Maps TypeEvent enum values to display-friendly choices.
-     *
-     * @return array<string, TypeEvent>
-     */
-
 }

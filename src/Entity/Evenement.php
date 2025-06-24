@@ -49,14 +49,6 @@ private ?Category $category = null;
 
 
 
-    /**
-     * @var Collection<int, Projet>
-     */
-    #[ORM\OneToMany(targetEntity: Projet::class, mappedBy: 'evenement')]
-    private Collection $projets;
-
-    #[ORM\Column(nullable: true)]
-    private ?int $nbProjet = null;
 
     #[ORM\Column(nullable: true)]
     private ?int $capacite = null;
@@ -86,7 +78,7 @@ private ?Category $category = null;
     public function __construct()
     {
 
-        $this->projets = new ArrayCollection();
+      
         $this->subscriptionEvents = new ArrayCollection();
     }
 
@@ -154,43 +146,7 @@ private ?Category $category = null;
     /**
      * @return Collection<int, Projet>
      */
-    public function getProjets() : Collection
-    {
-        return $this->projets;
-    }
-
-    public function addProjet(Projet $projet): static
-    {
-        if (!$this->projets->contains($projet)) {
-            $this->projets->add($projet);
-            $projet->setEvenement($this);
-        }
-        return $this;
-    }
-
-    public function removeProjet(Projet $projet): static
-    {
-        if ($this->projets->removeElement($projet)) {
-            // set the owning side to null (unless already changed)
-            if ($projet->getEvenement() === $this) {
-                $projet->setEvenement(null);
-            }
-        }
-        return $this;
-    }
-
-    public function getNbProjet(): ?int
-    {
-        return $this->nbProjet;
-    }
-
-    public function setNbProjet(?int $nbProjet): static
-    {
-        $this->nbProjet = $nbProjet;
-
-        return $this;
-    }
-
+  
     public function getCapacite(): ?int
     {
         return $this->capacite;

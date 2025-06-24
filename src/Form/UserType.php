@@ -33,8 +33,8 @@ class UserType extends AbstractType
             ->add('roles', ChoiceType::class, [
                 'label' => 'Roles',
                 'choices' => [
-                    'Student' => 'ROLE_STUDENT',
-                    'Teacher' => 'ROLE_TEACHER',
+                    'User' => 'ROLE_STUDENT',
+                    'Organisateur' => 'ROLE_TEACHER',
                 ],
                 'multiple' => false, // Single role selection
                 'expanded' => false, // Dropdown
