@@ -26,7 +26,7 @@ class RegistrationFormType extends AbstractType
                         'message' => 'Please enter a username',
                     ]),
                     new Length([
-                        'min' => 3,
+                        'min' => 5,
                         'minMessage' => 'Your username should be at least {{ limit }} characters',
                         'max' => 50,
                         'maxMessage' => 'Your username should not exceed {{ limit }} characters',
@@ -54,7 +54,6 @@ class RegistrationFormType extends AbstractType
                     new Length([
                         'min' => 6,
                         'minMessage' => 'Your password should be at least {{ limit }} characters',
-                        // max length allowed by Symfony for security reasons
                         'max' => 4096,
                     ]),
                 ],
